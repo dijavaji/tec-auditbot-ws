@@ -110,7 +110,7 @@
         "Response en JSON, sin autenticación en esta versión (fuera de alcance para hackathon)"
       ],
       "sdd": true,
-      "status": "pending"
+      "status": "history_ready"
     },
     {
       "id": "US-09",
