@@ -236,6 +236,40 @@ class ArchitectureRulesTest {
         rule.check(importedClasses);
     }
 
+    // -------------------------------------------------------------------------
+    // US-08 — reglas de endpoints de consulta y aislamiento
+    // -------------------------------------------------------------------------
+
+    @Test
+    void shouldKeepQueryEndpointsFreeOfAmqp() {
+        ArchRule rule = noClasses()
+                .that().haveSimpleName("AuditQueryServiceImpl")
+                .or().resideInAPackage(BASE_PACKAGE + ".repository..")
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "org.springframework.amqp..",
+                        "com.rabbitmq..");
+
+        rule.check(importedClasses);
+    }
+
+    @Test
+    void shouldEnforceControllerLayerBoundariesForAuditQuery() {
+        ArchRule rule = com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes()
+                .that().haveSimpleName("AuditChatRestController")
+                .should().dependOnClassesThat().haveSimpleName("IAuditQueryService");
+
+        rule.check(importedClasses);
+    }
+
+    @Test
+    void shouldNotLeakEntitiesInRestResponses() {
+        ArchRule rule = com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods()
+                .that().areDeclaredInClassesThat().resideInAPackage(BASE_PACKAGE + ".controller..")
+                .should().haveRawReturnType("ec.com.technoloqie.auditbot.api.model.AuditResult");
+
+        rule.check(importedClasses);
+    }
+
     @Test
     void shouldEnforceConstructorInjection() {
         ArchRule rule = com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields()
