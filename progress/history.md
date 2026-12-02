@@ -211,3 +211,32 @@ Ver detalle completo y matriz de trazabilidad R1–R23 en `progress/impl_aud_aut
 
 `US-07` marcada como `"status": "done"`.
 
+---
+
+## Sesión 2026-11-26 — US-08: aud_get_audit (Consultar resultados de auditoría vía REST)
+
+- **Feature:** US-08 — `aud_get_audit`
+- **Spec:** `specs/008-aud_get_audit/{requirements,design,tasks}.md`
+- **Implementación:** `progress/impl_aud_get_audit.md`
+- **Resultado:** COMPLETO (`BUILD SUCCESS`, tests unitarios, MockMvc, repositorio JPA y 21 reglas ArchUnit en verde).
+
+### Logros principales
+
+- Creación de DTOs inmutables (Java Records) en `ec.com.technoloqie.auditbot.api.dto`: `AuditFindingType`, `AuditQueryFilterDto`, `AuditSummaryDto`, `AuditPageResponseDto`, `AuditGapItemDto`, `AuditSentimentItemDto`, `AuditRecommendationDetailDto`, `AuditDetailResponseDto`.
+- Excepción de dominio `AuditNotFoundException` en `commons.exception` para respuestas 404 cuando no existe la auditoría.
+- Extensión de `IAuditResultRepository` con `JpaSpecificationExecutor<AuditResult>` y creación de `AuditResultSpecifications` con predicados combinables para rango de fechas (`createdDate`), coincidencia de `assistantId` y catálogo de hallazgos (`GAPS`, `FRUSTRATION`, `LOST_LEAD`, `ALL`).
+- Implementación de `IAuditQueryService` y `AuditQueryServiceImpl`: normalización de `paginationKey` (base 1 $\rightarrow$ base 0), acotamiento defensivo de `pageSize` en rango [1, 100], ordenamiento dinámico con `orderBy` (`startDate desc` / `createdDate desc` / `chatId` / `auditedDate`), mapeo seguro a proyecciones resumidas y consulta de detalle integral con entidades hijas.
+- Actualización de `SecurityConfiguration`: apertura pública sin autenticación (`permitAll`) para `GET /api/v1/audits` y `GET /api/v1/audits/**`, manteniendo `POST /conversations` protegido.
+- Actualización de `AuditChatControllerAdvice`: manejadores específicos para `AuditNotFoundException` (404), `IllegalArgumentException` (400), `MissingServletRequestParameterException` (400) y `MethodArgumentTypeMismatchException` (400) con formato estructurado `ApiErrorResponseDto`.
+- Actualización de `AuditChatRestController`: endpoints `GET /api/v1/audits` con parámetros obligatorios `pageSize` y `paginationKey` y filtros opcionales, y `GET /api/v1/audits/{chatId}` para detalle completo.
+- Pruebas unitarias completas en `AuditQueryServiceImplTest` (11 tests), pruebas MockMvc en `AuditChatRestControllerTest` (14 tests), pruebas de integración JPA en `AuditResultRepositorySpecificationTest` (6 tests), y 3 nuevas reglas ArchUnit en `ArchitectureRulesTest` (21 reglas en verde).
+
+### Archivos modificados/creados
+
+Ver detalle completo y matriz de trazabilidad R1–R20 en `progress/impl_aud_get_audit.md`.
+
+### Estado de `feature_list.json`
+
+`US-08` marcada como `"status": "done"`.
+
+

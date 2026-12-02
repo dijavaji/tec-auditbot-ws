@@ -61,7 +61,7 @@ public class SecurityConfiguration {
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(authenticationEntryPoint()))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, apiPrefix + "/audits").permitAll()
+                        .requestMatchers(HttpMethod.GET, apiPrefix + "/audits", apiPrefix + "/audits/**").permitAll()
                         .requestMatchers(HttpMethod.POST, apiPrefix + "/audits/conversations").authenticated()
                         .anyRequest().authenticated()
                 )

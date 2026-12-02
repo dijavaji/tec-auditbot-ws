@@ -7,9 +7,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import ec.com.technoloqie.auditbot.api.commons.exception.AuditNotFoundException;
 import ec.com.technoloqie.auditbot.api.commons.exception.AuditPublicationException;
 import ec.com.technoloqie.auditbot.api.commons.exception.InvalidAuditRequestException;
 import ec.com.technoloqie.auditbot.api.dto.ApiErrorResponseDto;
@@ -79,6 +82,58 @@ public class AuditChatControllerAdvice {
                 HttpStatus.BAD_REQUEST.getReasonPhrase(),
                 "Error en la validación de parámetros de la solicitud",
                 fieldErrors
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorDto);
+    }
+
+    @ExceptionHandler(AuditNotFoundException.class)
+    public ResponseEntity<ApiErrorResponseDto> handleAuditNotFound(AuditNotFoundException ex) {
+        log.warn("Auditoría no encontrada para chatId={}", ex.getChatId());
+        ApiErrorResponseDto errorDto = new ApiErrorResponseDto(
+                clock.instant(),
+                HttpStatus.NOT_FOUND.value(),
+                HttpStatus.NOT_FOUND.getReasonPhrase(),
+                "No se encontró ningún registro de auditoría para la conversación solicitada",
+                List.of("chatId: " + ex.getChatId())
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorDto);
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ApiErrorResponseDto> handleIllegalArgument(IllegalArgumentException ex) {
+        log.warn("Parámetro inválido en solicitud: {}", ex.getMessage());
+        ApiErrorResponseDto errorDto = new ApiErrorResponseDto(
+                clock.instant(),
+                HttpStatus.BAD_REQUEST.value(),
+                HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                "Error en la validación de parámetros de la solicitud",
+                List.of(ex.getMessage() != null ? ex.getMessage() : "Argumento inválido")
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorDto);
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiErrorResponseDto> handleMissingServletRequestParameter(MissingServletRequestParameterException ex) {
+        log.warn("Parámetro requerido ausente: {}", ex.getParameterName());
+        ApiErrorResponseDto errorDto = new ApiErrorResponseDto(
+                clock.instant(),
+                HttpStatus.BAD_REQUEST.value(),
+                HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                "Error en la validación de parámetros de la solicitud",
+                List.of("Parámetro requerido ausente: " + ex.getParameterName())
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorDto);
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiErrorResponseDto> handleMethodArgumentTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        log.warn("Tipo de parámetro inválido: param={}, value={}", ex.getName(), ex.getValue());
+        ApiErrorResponseDto errorDto = new ApiErrorResponseDto(
+                clock.instant(),
+                HttpStatus.BAD_REQUEST.value(),
+                HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                "Error en el tipo de parámetro de la solicitud",
+                List.of(ex.getName() + ": valor inválido '" + ex.getValue() + "'")
         );
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorDto);
     }

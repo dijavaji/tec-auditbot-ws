@@ -2,6 +2,7 @@ package ec.com.technoloqie.auditbot.api.repository;
 
 import ec.com.technoloqie.auditbot.api.model.AuditResult;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import java.util.Optional;
 
@@ -11,7 +12,7 @@ import java.util.Optional;
  * Sin lógica de decisión ni {@code @Transactional}: la gestión de transacciones
  * es responsabilidad exclusiva de la capa de servicio.
  */
-public interface IAuditResultRepository extends JpaRepository<AuditResult, String> {
+public interface IAuditResultRepository extends JpaRepository<AuditResult, String>, JpaSpecificationExecutor<AuditResult> {
 
     /**
      * Busca un registro de auditoría por identificador de conversación.
